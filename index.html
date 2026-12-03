@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The brain and daily habits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* UI: Thinking Machines simplicity — plain text links, thin rules, one grey pill button, no boxes
+   VOICE: warm, considered, quietly confident — a research lab's front page, for one person
+   IDEA: Anthropic's site: ivory paper, bold-sans-into-serif lead, pill nav, grey announcement cards, image carousel, dark footer
+   PICTURE: Monet paintings rebuilt as coarse pixel grids, shown large in the hero and on every card
+   COLOUR and TYPE: ivory #faf9f5 / ink #141413 / oat #f0eee6 cards; Source Serif 4 + Inter
+   LAYOUT: 1160px frame, wide rounded hero image, stacked cards, 3-up snap carousel, accordion footer */
+:root{color-scheme:light;--bg:#faf9f5;--ink:#141413;--mute:#5e5d59;--faint:#87867f;--card:#f0eee6;--pill:#f5f4ed;--btn:#e8e6dc;--line:#dedcd1;--dark:#141413;--clay:#2212aa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:6px}
+canvas.pix{display:block;width:100%;height:100%;object-fit:fill;filter:blur(3px) saturate(1.08);transform:scale(1.03)}
+.hero canvas.pix,.banner canvas.pix{filter:blur(7px) saturate(1.1);transform:scale(1.04)}
+.frame{max-width:1256px;margin:0 auto;padding:0 48px}
+
+/* header */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.top .frame{display:flex;align-items:center;justify-content:space-between;gap:24px;height:84px}
+.brand{font:700 21px/1 Inter,sans-serif;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px}
+.pills a{flex:none;font-size:13px;line-height:20px;color:#3d3d3a;background:var(--pill);border:1px solid var(--btn);border-radius:999px;padding:5px 15px;text-decoration:none;transition:background .15s}
+.pills a:hover,.pills a[aria-current]{background:var(--btn)}
+.pills a.dark{background:var(--dark);border-color:var(--dark);color:var(--bg)}
+
+/* home lead */
+.lead{padding-top:40px;padding-bottom:56px}
+.lead p{margin:0;max-width:1120px;font:400 clamp(26px,3.1vw,38px)/1.3 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;text-wrap:pretty}
+.lead b{font:700 1em/1.3 Inter,sans-serif;letter-spacing:-.02em}
+
+/* hero image */
+.hero{position:relative;margin:0 auto;width:min(calc(100% - 28px),calc(86vh * var(--r,1.6)));aspect-ratio:var(--r,1.6);min-height:420px;border-radius:8px;overflow:hidden;color:#faf9f5}
+.hero canvas{position:absolute;inset:0}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(50% 45% at 50% 50%,rgba(20,20,19,.30),rgba(20,20,19,0))}
+.hero .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}
+.hero h2{margin:0 0 22px;font:500 clamp(40px,6vw,66px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em}
+.hero p{margin:0 0 30px;max-width:520px;font-size:clamp(17px,1.7vw,21px);line-height:1.45}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:0 24px;border-radius:8px;text-decoration:none;font-size:17px;border:0;cursor:pointer}
+.b.light{background:#faf9f5;color:var(--ink)}
+.b.ink{background:#262624;color:#faf9f5}
+.credit{position:absolute;z-index:1;left:16px;bottom:12px;font-size:12px;color:rgba(250,249,245,.85);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* cards */
+.stack{display:grid;gap:16px;padding:64px 0 24px}
+.card{background:var(--card);border-radius:16px;padding:32px}
+.meta{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.dots{display:inline-grid;place-items:center;width:36px;height:20px;border-radius:999px;background:var(--btn);font-size:12px;letter-spacing:1px;color:var(--mute)}
+.card h3{margin:0 0 8px;font:700 clamp(21px,2vw,24px)/1.25 Inter,sans-serif;letter-spacing:-.01em}
+.card>p{margin:0 0 26px;color:#3d3d3a}
+.rows{border-top:1px solid var(--line);margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;flex-wrap:wrap}
+a.row:hover .r{color:var(--ink)}
+.row .l{flex:1 1 300px}
+.row .l small{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.row .r{color:var(--mute);white-space:nowrap;font-size:15px}
+.row ul{margin:8px 0 0;padding-left:18px;color:#3d3d3a;font-size:15px}
+.row ul li{margin-bottom:4px}
+.wide{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:8px;background:var(--btn);text-decoration:none;font-size:17px}
+.wide:hover{background:#dedcd1}
+
+/* section heading + carousel */
+.shead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px;margin:72px 0 24px}
+.shead h2{margin:0;font:700 15px/1 Inter,sans-serif}
+.car{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.tile{flex:0 0 calc((100% - 32px)/3);min-width:270px;scroll-snap-align:start;text-decoration:none}
+.tile .img{position:relative;aspect-ratio:var(--r,.87);border-radius:8px;overflow:hidden;margin:12px 0 16px;background:var(--card)}
+.tile .img .credit{left:12px;bottom:10px}
+.tile h3{margin:0 0 6px;font:700 20px/1.3 Inter,sans-serif}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.tile:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.nav{display:flex;justify-content:center;align-items:center;gap:18px;margin:32px 0 0;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.nav button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--pill);cursor:pointer;font-size:16px}
+.nav button:hover{background:var(--btn)}
+
+/* subpage head */
+.phead{padding-top:48px;padding-bottom:40px}
+.phead h1{margin:0 0 18px;font:400 clamp(40px,5.4vw,60px)/1.08 "Source Serif 4",Georgia,serif;letter-spacing:-.015em;max-width:900px;text-wrap:balance}
+.phead .lede{margin:0;max-width:760px;font-size:clamp(18px,1.8vw,21px);line-height:1.45;color:#3d3d3a}
+.banner{position:relative;width:min(calc(100% - 28px),calc(80vh * var(--r,1.6)));aspect-ratio:var(--r,1.6);border-radius:8px;overflow:hidden;margin:0 auto}
+.next{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:56px 0 0;padding:28px 32px;border-radius:16px;background:var(--card);text-decoration:none}
+.next small{color:var(--mute);display:block;font-size:14px}
+.next b{font:700 22px/1.3 Inter,sans-serif}
+.next span.arr{font-size:24px}
+.next:hover{background:var(--btn)}
+
+/* article */
+.article{max-width:700px;margin:0 auto;padding:56px 0 0;font:400 20px/1.6 "Source Serif 4",Georgia,serif}
+.article p{margin:0 0 1.1em}
+.article h2{font:700 24px/1.3 Inter,sans-serif;margin:2em 0 .7em}
+.article a{text-decoration-color:var(--clay);text-underline-offset:3px}
+.article ul{padding-left:1.1em;margin:0 0 1.2em}.article li{margin-bottom:.5em}
+.article blockquote{margin:1.4em 0;padding:0 0 0 22px;border-left:2px solid var(--clay);font-style:italic}
+.article .callout{margin:1.6em 0;padding:20px 24px;border-radius:12px;background:var(--card);font:400 16.5px/1.55 Inter,sans-serif;display:flex;gap:14px}
+.article .callout i{flex:none;font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:999px;background:var(--btn);font-size:13px;color:var(--mute)}
+.article .callout p{margin:0}
+.article .tbl{margin:1.4em 0;font:400 16px/1.55 Inter,sans-serif}
+.article table{width:100%;border-collapse:collapse}
+.article th{display:none}
+.article td{display:block;padding:0}
+.article tr{display:block;padding:16px 0;border-top:1px solid var(--line)}
+.article td.k{font-weight:700;margin-bottom:4px}
+.article h2 code,.card h3 code{font:inherit}
+
+/* footer */
+footer{background:var(--dark);color:var(--bg);margin-top:96px;padding:72px 0 40px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:40px}
+.fbrand{font:700 21px/1 Inter,sans-serif}
+details{border-top:1px solid #3d3d3a}
+details:last-of-type{border-bottom:1px solid #3d3d3a}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:14px 0;font-size:14px;color:#c2c0b6}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"⌄";transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+details a{display:block;padding:6px 0;color:var(--bg);text-decoration:none;font-size:15px}
+details a:hover{color:var(--clay)}
+details div{padding:0 0 16px}
+.fbot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:56px;font-size:13px;color:#87867f}
+
+@media(max-width:900px){.tile{flex-basis:calc((100% - 16px)/2)}.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .frame{padding:0 20px}.top .frame{height:68px}.brand{font-size:18px}
+  .hero,.banner{margin:0 8px}.card{padding:24px 20px}.tile{flex-basis:82%}
+  .row .r{white-space:normal}.next{padding:22px 20px}
+}
+
+/* ---- Thinking Machines simplicity layer ---- */
+.pills{gap:4px 26px;padding:0}
+.pills a,.pills a.dark{background:none;border:0;border-radius:0;padding:0;font-size:15px;color:var(--ink)}
+.pills a:hover,.pills a[aria-current]{background:none;color:var(--faint)}
+.dots{display:none}
+.meta{gap:10px;font-size:13.5px;color:var(--faint)}
+.meta span::before{content:"· ";}
+.stack{gap:0;padding-top:72px}
+.card{background:none;border-radius:0;padding:0 0 56px}
+.card h3{font-weight:500;font-size:23px;letter-spacing:-.015em}
+.card>p{margin-bottom:18px;color:var(--mute)}
+.rows{border-top:0;margin-bottom:14px}
+.row{border-bottom:0;border-top:1px solid var(--line);padding:13px 0}
+.rows .row:last-child{border-bottom:1px solid var(--line)}
+a.row .r{text-decoration:underline;text-decoration-color:rgba(94,93,89,.35);text-underline-offset:3px}
+.wide{display:inline;min-height:0;background:none;border-radius:0;font-size:15px;color:var(--mute);text-decoration:underline;text-decoration-color:rgba(94,93,89,.35);text-underline-offset:3px}
+.wide:hover{background:none;color:var(--ink)}
+.b{min-height:40px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500}
+.b.light{background:rgba(250,249,245,.92)}
+.b.ink{background:rgba(20,20,19,.08);color:#faf9f5;box-shadow:inset 0 0 0 1px rgba(250,249,245,.6)}
+.shead{border-bottom:0;margin:48px 0 20px;padding:0}
+.shead h2{font:500 23px/1.3 Inter,sans-serif;letter-spacing:-.015em}
+.tile .img{border-radius:4px}
+.tile h3{font-weight:500}
+.nav{gap:22px}
+.nav button{width:auto;height:auto;border:0;background:none;padding:6px 2px;font:400 14px Inter,sans-serif;color:var(--mute)}
+.nav button:hover{background:none;color:var(--ink)}
+.next{background:none;border-radius:0;padding:28px 0 0;border-top:1px solid var(--line)}
+.next:hover{background:none}.next:hover b{text-decoration:underline;text-underline-offset:4px}
+.next b{font-weight:500}
+.article .callout{background:none;border-radius:0;padding:4px 0 4px 20px;border-left:2px solid var(--line)}
+.article .callout i{background:none;width:auto;height:auto}
+footer{background:none;color:var(--ink);border-top:1px solid var(--line);max-width:1160px;margin:96px auto 0;padding:44px 0 40px}
+footer .frame{padding:0 4px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;font-size:14px;line-height:2}
+.cols h4{margin:0 0 4px;font:400 14px/2 Inter,sans-serif;color:var(--faint)}
+.cols a{display:block;text-decoration:none;color:var(--ink)}
+.cols a:hover{color:var(--faint)}
+.fbot{margin-top:40px;color:var(--faint)}
+@media(max-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer{margin-left:20px;margin-right:20px}}
+@media(max-width:640px){.pills{gap:4px 16px}.pills a{font-size:14px}.top .frame{flex-wrap:wrap;height:auto;padding-top:14px;padding-bottom:12px;gap:6px}}
+
+/* the blue collection banner (Yara's own) */
+.blue{background:#2212aa;color:#f4f3ff;border-radius:6px;margin:24px 0 40px;padding:clamp(40px,6vw,84px) clamp(28px,5vw,72px)}
+.blue p{margin:0;max-width:14.5em;font:400 clamp(40px,6.4vw,84px)/.98 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.045em}
+.tile:hover h3{text-decoration-color:#2212aa}
+a.row:hover .r{color:#2212aa}
+
+/* blue panels in the style of Yara's banner (replace the paintings) */
+.bp{background:#2212aa;color:#f4f3ff;border-radius:6px;padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px)}
+.bp p{margin:0;font:400 clamp(34px,5vw,64px)/.98 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.045em;max-width:15em;text-wrap:balance}
+.herop{min-height:clamp(420px,52vw,600px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.herop p{font-size:clamp(46px,7.4vw,100px);max-width:13em}
+.herop .foot{display:flex;justify-content:space-between;align-items:end;gap:20px 40px;flex-wrap:wrap}
+.herop .foot span{max-width:520px;font-size:16px;line-height:1.5;color:rgba(244,243,255,.82)}
+.herop .cta{justify-content:flex-start}
+.herop .b.ink{background:none}
+.ban p{font-size:clamp(32px,4.6vw,60px)}
+.lede.after{margin:24px 0 0;max-width:760px;font-size:clamp(18px,1.8vw,21px);line-height:1.45;color:#3d3d3a}
+.tilep{aspect-ratio:4/3;margin:10px 0 16px;padding:24px 26px;display:flex;align-items:flex-end}
+.tilep p{font-size:clamp(28px,2.6vw,36px);max-width:9em}
+.tile:hover .tilep{background:#1a0d8c}
+.phead{padding-bottom:28px}
+.lead{padding-bottom:40px}
+
+.tile .bp p{color:#f4f3ff;font-size:clamp(28px,2.6vw,36px)}
+
+.herop + * , .car{margin-top:0}
+section.frame + .frame .car{margin-top:56px}
+
+/* Yara's own intro */
+.intro p{max-width:900px;margin:0 0 .7em;font-size:clamp(21px,2.1vw,27px);line-height:1.42}
+.intro p:first-child{font-size:clamp(28px,3.1vw,38px);margin-bottom:.55em}
+.intro p.aside{font-size:clamp(17px,1.5vw,19px);color:var(--mute);margin-top:1.1em}
+
+/* drop-downs for long sections */
+.folds{border-top:1px solid var(--line)}
+.fold{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px 18px;padding:18px 2px}
+.fold summary::-webkit-details-marker{display:none}
+.fold .ft{flex:1;font:500 21px/1.3 Inter,sans-serif;letter-spacing:-.015em}
+.fold:not(.big) .ft{font-size:17px}
+.fold .ft small{display:block;font-size:14.5px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:2px}
+.fold .fm{color:var(--mute);font-size:14.5px;white-space:nowrap}
+.fold .chev{width:9px;height:9px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s;flex:none;align-self:center}
+.fold[open] .chev{transform:rotate(225deg)}
+.fold summary:hover .ft{color:#2212aa}
+.fbody{padding:0 2px 18px}
+.fbody .rows{border-top:0;margin:0}
+.fbody .row:first-child{border-top:0}
+.fbody .rows .row:last-child{border-bottom:0}
+.fbody ul{margin:0;padding-left:18px;color:#3d3d3a;font-size:15.5px;max-width:760px}
+.fbody li{margin-bottom:6px}
+.hint{margin:0 0 18px!important;color:var(--faint)!important;font-size:14px}
+@media(prefers-reduced-motion:reduce){.fold .chev{transition:none}}
+@media(max-width:640px){.fold summary{flex-wrap:wrap}.fold .fm{order:3;flex-basis:100%}}
+/* neutralise old footer accordion rules for the drop-downs */
+details.fold{border-top:0}
+details.fold:last-of-type{border-bottom:1px solid var(--line)}
+.fold summary{justify-content:flex-start;font-size:inherit;color:var(--ink);padding:18px 2px}
+.fold summary::after{content:none}
+.fold .fbody{padding:0 2px 18px}
+
+.theme{margin:48px 0 0}
+.theme h2{font:500 21px/1.3 Inter,sans-serif;letter-spacing:-.015em;margin:0 0 12px}
+.row .r a{color:var(--mute)}
+.tag{display:inline-block;font-size:12.5px;line-height:20px;padding:0 9px;border-radius:999px;background:var(--btn);color:var(--mute);margin-left:8px;vertical-align:2px}
+.tag.done{background:#2212aa;color:#f4f3ff}
+.entry-group{margin:56px 0 0}
+.gh{font:500 23px/1.3 Inter,sans-serif;letter-spacing:-.015em;margin:0}
+.gd{margin:4px 0 8px;color:var(--faint);font-size:14px}
+.entryx{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px;padding:26px 0;border-top:1px solid var(--line)}
+.entry:last-of-type{border-bottom:1px solid var(--line)}
+.fold .en{flex:none;width:40px;font:500 17px/1.3 Inter,sans-serif;color:#2212aa}
+.det{display:block;margin:6px 0 2px;color:var(--mute);font:400 15px/1.55 Inter,sans-serif}
+.lim{margin:14px 0 0;color:var(--mute);font-size:14.5px;max-width:760px}
+.lnk{margin:10px 0 0;font-size:14.5px}.lnk a{color:var(--mute);text-underline-offset:3px}
+.fold summary{align-items:flex-start}.fold .chev{margin-top:8px}
+.fbody.eb{padding-left:58px}
+@media(max-width:640px){.fbody.eb{padding-left:2px}}
+.eb h3{margin:0 0 6px;font:500 19px/1.4 Inter,sans-serif;letter-spacing:-.01em;max-width:820px}
+.eb h3 a{text-decoration:none}.eb h3 a:hover{color:#2212aa;text-decoration:underline;text-underline-offset:4px}
+.src{margin:0 0 14px;color:var(--mute);font-size:14.5px}
+.eb ul{margin:4px 0 0;padding-left:20px;max-width:760px;font:400 18px/1.6 "Source Serif 4",Georgia,serif;color:#262624}
+.eb li{margin-bottom:8px}
+.eb ul ul{margin:8px 0 0;font-size:17px}
+.branch{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.branch span{background:#2212aa;color:#f4f3ff;border-radius:6px;padding:10px 16px;font:400 17px/1.2 Inter,sans-serif}
+.branch small{display:block;font-size:13px;color:rgba(244,243,255,.75);margin-top:3px}
+.todo{margin:32px 0 0;padding:4px 0 4px 18px;border-left:2px solid var(--line);color:var(--mute);font-size:15px}
+.todo h4{margin:0 0 6px;font:500 15px/1.4 Inter,sans-serif;color:var(--ink)}
+.todo ul{margin:0;padding-left:18px}
+@media(max-width:640px){.entry{grid-template-columns:minmax(0,1fr)}.en{margin-bottom:4px}}
+</style></head><body>
+<header class="top"><div class="frame"><a class="brand" href="https://yaraismail-iota.vercel.app/">Yara Ismail</a>
+<nav class="pills" aria-label="Main"><a href="https://yaraismail-iota.vercel.app/research">Research</a></nav></div></header>
+<main>
+<div class="frame phead"><h1>The brain and daily habits</h1>
+<p class="lede">Gathering what is known about how non-invasive daily habits relate to the brain.</p></div>
+<div class="frame"><div class="bp ban"><p>how everyday habits shape the brain</p></div></div>
+<div class="frame">
+<section class="entry-group">
+<h2 class="gh">Research by Dr. Krick</h2>
+<p class="gd">3 December 2026</p>
+<div class="folds">
+
+<details class="fold big">
+<summary><span class="en">#1</span><span class="ft">Nasal respiratory training induces neuromorphological changes in hippocampus and default mode network structures accompanied by reduced physiological stress parameters — a randomized MRI trial<small>Silenko, Reckner, Hübner, Krick, Reith · Journal of Integrative Neuroscience · 2026</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>Daily pranayama.<span class="det">101 participants · 20 min a day for 4 weeks</span></li>
+<li>Two and four weeks of daily nasal pranayama stimulated significant grey matter (GM) density changes in limbic structures, such as the left posterior hippocampus.</li>
+<li>Oral respiratory training → scattered GM density growth, primarily in the amygdala.<span class="det">Right amygdala and insulae</span></li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.31083/JIN50889">Read the paper ↗</a></p>
+</div></details>
+
+<details class="fold big">
+<summary><span class="en">#2</span><span class="ft">Yoga for neurodegenerative disorders: therapeutic effects, mechanisms, and applications in Alzheimer's and Parkinson's disease<small>Zoila et al. · Sports (Basel) · 2025 · research review</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>Yoga seems to reduce pro-inflammatory cytokines.<span class="det">IL-6, TNF-α</span></li>
+<li>Yoga is about 5000 years old, with three parts:
+<div class="branch"><span>asanas<small>postures</small></span><span>pranayama<small>breathing</small></span><span>dhyana<small>meditation</small></span></div><span class="det">Exact age debated; Dr. Krick: Upanishads, ~700 BC</span></li>
+<li>Current AD drugs do not stop the formation of Aβ plaques and tau tangles.</li>
+<li>Yoga modulates levels of essential neurochemicals, such as BDNF (neurotrophins) → protects the survival of existing neurons and promotes the differentiation of new neurons and synapses.</li>
+<li>Currently no large studies available.</li>
+<li>No biomarkers <u>tracked</u>.<span class="det">Some data exist, but too few and too mixed</span></li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.3390/sports13120458">Read the paper ↗</a></p>
+</div></details>
+
+</div>
+</section>
+<section class="entry-group">
+<h2 class="gh">Music and the brain</h2>
+<p class="gd">3 December 2026</p>
+<div class="folds">
+<details class="fold big">
+<summary><span class="en">#3</span><span class="ft">Brains on Beats<small>Güçlü, Thielen, Hanke, van Gerven · 2016 · arXiv</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>They developed a task-optimized deep neural network (DNN) → for evaluation scenarios for automatic music tagging.</li>
+<li>Representational similarity analysis revealed a representational gradient across the STG.<span class="det">STG = superior temporal gyrus</span></li>
+<li>Question to answer: “What sensory information is processed as one traverses the sensory pathways from the primary areas to higher sensory areas?”</li>
+<li>Different brain areas react to certain frequencies:
+<ul><li>slow &amp; temporal modulations → HG &amp; STG<span class="det">HG = Heschl's gyrus</span></li><li>fast modulations → PT<span class="det">PT = planum temporale</span></li></ul></li>
+<li>Additionally: activity in STG, somatosensory cortex, cerebellum → sensitive to timbre.</li>
+<li>Amygdala, hippocampus &amp; insula → rhythmic &amp; tonal features.</li>
+<li>DNNs used for prediction of sensory input processing
+<ul><li>→ simulate how the brain reacts to music</li><li>→ DNNs tag musical excerpts → for different STG areas</li><li>STG in DNN sensitive to low-level stimulus; posterior STG → sensitive to high-level stimulus</li></ul></li>
+<li>→ To build this: I could use Meta's brain simulation.</li>
+</ul>
+<p class="lnk"><a href="https://arxiv.org/abs/1606.02627">Read the paper ↗</a></p>
+</div></details>
+<details class="fold big">
+<summary><span class="en">#4</span><span class="ft">Effects of meditation and music-listening on blood biomarkers of cellular aging and Alzheimer's disease in adults with subjective cognitive decline: an exploratory randomized clinical trial<small>Innes, Selfe, Brundage et al. · Journal of Alzheimer's Disease · 2018</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>Telomere length, telomerase activity and Aβ levels have emerged as possible predictors of cognitive decline and dementia.
+<ul><li>→ Randomized: 12 weeks of Kirtan Kriya meditation (KK) or music listening (ML), 12 min/day.</li>
+<li>→ Plasma Aβ (38/40/42) and peripheral blood mononuclear cell TL &amp; TA were measured at the beginning and after 3 months.<span class="det">TL = telomere length · TA = telomerase activity</span></li></ul></li>
+<li>Cognition, sleep and QOL were measured at the beginning, after 3 months and after 6 months.<span class="det">QOL = quality of life</span></li>
+<li>KK → Aβ40 ↑ more than in the ML group; TA ↑ in both groups.</li>
+<li>Both groups improved in cognitive and psychosocial status.</li>
+<li>In KK, QOL, stress and mood improved more than in the ML group.</li>
+<li>Limits: small, educated groups; no diagnostic cognitive testing.</li>
+<li>→ They didn't measure Aβ, TA or TL at 6 months.</li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.3233/JAD-180164">Read the paper ↗</a></p>
+</div></details>
+<details class="fold big">
+<summary><span class="en">#5</span><span class="ft">Study protocol for the Alzheimer and music therapy study: an RCT to compare the efficacy of music therapy and physical activity on brain plasticity, depressive symptoms, and cognitive decline in a population with and at risk for Alzheimer's disease<small>Flo, Matziorinis, Skouras, Sudmann, Gold, Koelsch · PLOS ONE · 2022 · study protocol</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>The earlier the therapeutic intervention for AD, the higher the likelihood of a better outcome before irreversible cognitive impairment.</li>
+<li>Musical retrieval regions in AD patients aren't correlated to autobiographical memory.</li>
+<li>Musical therapy might offer promising results in preclinical AD.</li>
+<li>Music can lower stress, anxiety and agitation.</li>
+<li>Music &amp; music making → neuroplasticity in dementia patients → areas for music are the last to show atrophy.</li>
+<li>Hypothesis of the researchers: MT can
+<ul><li>→ decelerate brain aging</li><li>→ ameliorate depressive symptoms</li><li>→ decelerate or ameliorate cognitive decline</li><li>→ increase life quality</li><li>→ prolong patients' time outside nursing homes</li></ul><span class="det">MT = music therapy</span></li>
+<li>135 participants with memory complaints
+<ul><li>Inclusion criteria: early, mild AD or MCI, memory complaints without other neuropsychiatric pathology.<span class="det">MCI = mild cognitive impairment</span></li>
+<li>Randomized into: musical intervention therapy (singing lessons) · active control group (physical activity) · passive control group (no intervention).</li>
+<li>12 months, + 12 months after randomization → 1st assessment of SCD-Q, FCSRT, etc.</li></ul></li>
+<li>Primary outcomes: brain age gap (via MRI) &amp; depressive symptoms.</li>
+<li>Secondary: cognitive performance, daily living activities, brain structure and function.</li>
+<li>They used an ML system for calculating brain plasticity: BrainAGE.</li>
+<li>→ They did this study during COVID.</li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.1371/journal.pone.0270682">Read the paper ↗</a></p>
+</div></details>
+</div>
+</section>
+<section class="entry-group">
+<h2 class="gh">Yoga and the brain</h2>
+<p class="gd">3 December 2026</p>
+<div class="folds">
+<details class="fold big">
+<summary><span class="en">#6</span><span class="ft">Yoga effects on brain health: a systematic review of the current literature<small>Gothe, Khan, Hayes, Erlenbach, Damoiseaux · Brain Plasticity · 2019 · systematic review</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>→ Popularity of yoga due to “low-intensity” activity, which still benefits users by enhancing mental and physical wellness.</li>
+<li>Positive associations of yoga with: arthritis, cardiovascular function, musculoskeletal conditions.</li>
+<li>Afonso et al.: differences in cortical thickness among females over the age of 60 with more than 8 years of experience of Hatha yoga, compared to a non-yoga group.</li>
+<li>Yoga groups: larger left hippocampus &amp; parahippocampal gyrus.</li>
+<li>Yoga vs. non-yoga, additional differences:
+<ul><li>→ ventrolateral prefrontal cortex</li><li>→ superior frontal gyrus</li><li>→ amygdala</li></ul></li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.3233/BPL-190084">Read the paper ↗</a></p>
+</div></details>
+</div>
+</section>
+<aside class="todo"><h4>To add</h4><ul><li>The Nun Study</li><li>Rachmaninoff &amp; stimulating all brain areas</li></ul></aside>
+</div>
+</main>
+<footer><div class="frame"><div class="fbot"><span>Yara Ismail © 2026</span><a href="https://www.linkedin.com/in/yara-ismail-biotech/" style="color:inherit">LinkedIn</a></div></div></footer>
+</body></html>
