@@ -384,6 +384,40 @@ details.fold:last-of-type{border-bottom:1px solid var(--line)}
 </div></details>
 </div>
 </section>
+<section class="entry-group">
+<h2 class="gh">Proposed direction</h2>
+<p class="gd">16 December 2026</p>
+<div class="folds">
+<details class="fold big">
+<summary><span class="en">!</span><span class="ft">Concern: a clinical Alzheimer's study is too big for me right now<small>Dr. Krick's suggestion · Alzheimer's patients doing pranayama under MRI</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>Dr. Krick suggested recruiting Alzheimer's patients and doing pranayama with them under MRI.</li>
+<li>→ That is a multi-year clinical study.<span class="det">Ethics approval · recruitment · MRI slots · patients who need support throughout</span></li>
+<li>Not realistic for me before the Physikum.</li>
+<li>→ Instead: start computationally, on data that already exists.</li>
+<li>If the group runs the Alzheimer's study later → I could join as the analysis arm, with the modelling already in place.<span class="det">Not a no, a not yet</span></li>
+</ul>
+</div></details>
+<details class="fold big">
+<summary><span class="en">→</span><span class="ft">Proposed: an experimental computational paper on building a model for pranayama<small>Using the data from the nasal respiratory training trial (#1)</small></span><span class="chev" aria-hidden="true"></span></summary>
+<div class="fbody eb">
+<ul>
+<li>Main question: can baseline MRI predict who responds?
+<ul><li>→ whose limbic / hippocampal grey matter changes after 4 weeks of pranayama<span class="det">Responder = GM density change, e.g. in the left posterior hippocampus (#1)</span></li></ul></li>
+<li>Backup: brain age before vs. after the 4 weeks.<span class="det">BrainAGE, as used in #5</span>
+<ul><li>Long-term meditators' brains are estimated ~7.5 years younger at age 50.<span class="det">Luders et al., 2016</span></li>
+<li>But 18 months of meditation training did not shift brain age in older adults → 4 weeks probably won't either.<span class="det">Age-Well trial, 2025</span></li></ul></li>
+<li>Cheaper alternative: respiration / HRV signals → model how well someone does the practice.<span class="det">Data I could collect myself later</span></li>
+<li>~100 participants → no deep model trained from scratch.
+<ul><li>→ classic ML (regularised regression, SVM) with cross-validation, or pretrained models</li></ul></li>
+<li>Why it's relevant: brain age has been tested on meditation, but predicting the individual response to a breathing practice from baseline MRI → I couldn't find a study on this.</li>
+<li>First question for Dr. Krick: which data exists?<span class="det">Raw T1 MRI for each timepoint (0, 2, 4 weeks) · stress / breathing measures · consent for secondary analysis</span></li>
+</ul>
+<p class="lnk"><a href="https://doi.org/10.1016/j.neuroimage.2016.04.007">Luders 2016 ↗</a> · <a href="https://doi.org/10.1038/s41598-025-21490-9">Age-Well brain age 2025 ↗</a></p>
+</div></details>
+</div>
+</section>
 <aside class="todo"><h4>To add</h4><ul><li>The Nun Study</li><li>Rachmaninoff &amp; stimulating all brain areas</li></ul></aside>
 </div>
 </main>
